@@ -35,16 +35,18 @@ def start_gzserver(context, *args, **kwargs):
 
     world_name = LaunchConfiguration('world_name').perform(context)
     world = os.path.join(pkg_path, 'worlds', world_name + '.world')
+    gzclient = LaunchConfiguration('gzclient').perform(context).lower()
 
     params_file = PathJoinSubstitution(
         substitutions=[pkg_path, 'config', 'gazebo_params.yaml'])
-    
+
+    gz_flags = '-r ' if gzclient.lower() == 'true' else '-r -s '
     start_gazebo_cmd = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(get_package_share_directory('ros_gz_sim'),
                          'launch',
                          'gz_sim.launch.py')),
-        launch_arguments={'gz_args': ['-r ', world], 'gui': 'true'}.items()
+        launch_arguments={'gz_args': [gz_flags, world]}.items()
     )
 
     return [start_gazebo_cmd]
@@ -78,6 +80,11 @@ def generate_launch_description():
         choices=['True', 'False'],
         description='If debug start the gazebo world into a gdb session in an xterm terminal'
     )
+    declare_gzclient = DeclareLaunchArgument(
+        'gzclient', default_value='True',
+        choices=['True', 'False'],
+        description='Launch Gazebo GUI client'
+    )
 
     start_gazebo_server_cmd = OpaqueFunction(function=start_gzserver)
 
@@ -88,6 +95,7 @@ def generate_launch_description():
     ld.add_action(SetEnvironmentVariable('GZ_SIM_RESOURCE_PATH', final_resource_path))
 
     ld.add_action(declare_debug)
+    ld.add_action(declare_gzclient)
     ld.add_action(declare_world_name)
 
     # Using this prevents shared library from being found
