@@ -1,9 +1,5 @@
-cmake_minimum_required(VERSION 3.4.0)
+cmake_minimum_required(VERSION 3.10)
 project(br2_gazebo_worlds)
-
-if(NOT CMAKE_CXX_STANDARD)
-  set(CMAKE_CXX_STANDARD 14)
-endif()
 
 find_package(ament_cmake_auto REQUIRED)
 
